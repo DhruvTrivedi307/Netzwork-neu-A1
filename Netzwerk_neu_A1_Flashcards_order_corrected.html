@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Netzwerk neu A1 Flashcards</title>
+    <style>
+        :root {
+            --bg: #f4f5f7;
+            --sf: #fff;
+            --tx: #14161a;
+            --mu: #6a7080;
+            --ln: #e3e5ea;
+            --ac: #4338ca;
+            --ok: #15803d;
+            --okt: #fff;
+            --no: #dc2626;
+            --der: #2563eb;
+            --die: #dc2626;
+            --das: #15803d;
+            color-scheme: light
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0d0e11;
+                --sf: #16181d;
+                --tx: #f1f2f4;
+                --mu: #98a0ae;
+                --ln: #2a2d35;
+                --ac: #818cf8;
+                --ok: #4ade80;
+                --okt: #052e16;
+                --no: #f87171;
+                --der: #60a5fa;
+                --die: #f87171;
+                --das: #4ade80;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0d0e11;
+            --sf: #16181d;
+            --tx: #f1f2f4;
+            --mu: #98a0ae;
+            --ln: #2a2d35;
+            --ac: #818cf8;
+            --ok: #4ade80;
+            --okt: #052e16;
+            --no: #f87171;
+            --der: #60a5fa;
+            --die: #f87171;
+            --das: #4ade80;
+            color-scheme: dark
+        }
+
+        :root {
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: inherit
+        }
+
+        html {
+            height: 100%;
+            background: var(--bg);
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            height: 100%;
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            overflow-y: auto
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        .app {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -.01em
+        }
+
+        .mu {
+            color: var(--mu)
+        }
+
+        .sm {
+            font-size: 13px
+        }
+
+        .c {
+            text-align: center
+        }
+
+        .ctl {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        select {
+            flex: 1 1 100%;
+            text-overflow: ellipsis;
+            min-width: 0;
+            height: 40px;
+            border: 1px solid var(--ln);
+            border-radius: 12px;
+            background: var(--sf);
+            color: var(--tx);
+            padding: 0 15px;
+            font: inherit;
+            font-size: 14px;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .seg {
+            flex: 1;
+            display: flex;
+            background: var(--ln);
+            border-radius: 12px;
+            padding: 3px
+        }
+
+        .seg button {
+            flex: 1;
+            border: 0;
+            background: transparent;
+            color: var(--mu);
+            font: inherit;
+            font-size: 14px;
+            padding: 7px 11px;
+            border-radius: 9px;
+            cursor: pointer
+        }
+
+        .seg button[aria-pressed=true] {
+            background: var(--sf);
+            color: var(--tx);
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .1)
+        }
+
+        .bar {
+            height: 4px;
+            border-radius: 4px;
+            background: var(--ln);
+            overflow: hidden
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--ac);
+            border-radius: 4px;
+            transition: width .3s
+        }
+
+        .cw {
+            position: relative;
+            height: clamp(250px, 44vh, 340px);
+            perspective: 1100px
+        }
+
+        .card {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            transition: transform .45s cubic-bezier(.3, .7, .2, 1);
+            cursor: pointer;
+            border-radius: 24px
+        }
+
+        .card.flip {
+            transform: rotateY(180deg)
+        }
+
+        .card.nt {
+            transition: none
+        }
+
+        .f,
+        .done {
+            background: var(--sf);
+            border: 1px solid var(--ln);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 12px 32px -18px rgba(0, 0, 0, .25)
+        }
+
+        .f {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden
+        }
+
+        .bk {
+            transform: rotateY(180deg)
+        }
+
+        .w {
+            font-size: clamp(30px, 9vw, 40px);
+            font-weight: 700;
+            letter-spacing: -.02em;
+            line-height: 1.15;
+            overflow-wrap: anywhere
+        }
+
+        .sub {
+            color: var(--mu);
+            font-size: 14px
+        }
+
+        .a {
+            font-weight: 600
+        }
+
+        .der {
+            color: var(--der)
+        }
+
+        .die {
+            color: var(--die)
+        }
+
+        .das {
+            color: var(--das)
+        }
+
+        .spk,
+        .bkb {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 2;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid var(--ln);
+            background: var(--bg);
+            color: var(--tx);
+            display: grid;
+            place-items: center;
+            cursor: pointer
+        }
+
+        .bkb {
+            right: auto;
+            left: 12px
+        }
+
+        .bkb:disabled {
+            opacity: .3;
+            cursor: default
+        }
+
+        .done {
+            height: 100%
+        }
+
+        .done h2 {
+            margin: 0;
+            font-size: 22px
+        }
+
+        .done p {
+            margin: 0
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px
+        }
+
+        .acts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .btn,
+        .acts button {
+            height: 54px;
+            border-radius: 16px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1.5px solid var(--ln);
+            background: var(--sf);
+            color: var(--tx)
+        }
+
+        .btn {
+            height: 44px;
+            padding: 0 16px
+        }
+
+        .acts .no {
+            border-color: var(--no);
+            color: var(--no);
+            background: transparent
+        }
+
+        .acts .ok {
+            background: var(--ok);
+            border-color: var(--ok);
+            color: var(--okt)
+        }
+
+        .acts button:disabled {
+            opacity: .35;
+            cursor: default
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--ac);
+            outline-offset: 2px
+        }
+
+        @media(hover:none) {
+            .kb {
+                display: none
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            .card,
+            .bar i {
+                transition: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <header>
+            <h1>Netzwerk neu A1</h1><span class="mu sm" id="stat"></span>
+        </header>
+        <div class="ctl"><select id="ch" aria-label="Chapter"></select>
+            <div class="seg" id="seg">
+                <!-- <button data-m="new">New</button> -->
+                <button data-m="all">All</button><button
+                    data-m="miss" id="mi">Missed</button></div>
+            <div class="seg" id="ord"><button data-o="book">In order</button><button data-o="rand">Shuffle</button>
+            </div>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="mu sm" id="left"></div>
+        <div class="sm" id="vn" hidden style="color:var(--no)"></div>
+        <div class="cw" id="cw">
+            <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">
+                <div class="f">
+                    <div class="sub" id="tag"></div>
+                    <div class="w" id="de"></div>
+                    <div class="sub">Tap to reveal</div>
+                </div>
+                <div class="f bk">
+                    <div class="w" id="en"></div>
+                    <div class="sub" id="de2"></div>
+                </div>
+            </div>
+            <button class="bkb" id="bk" aria-label="Previous card" disabled><svg width="20" height="20"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg></button>
+            <button class="spk" id="spk" aria-label="Hear the German word"><svg width="20" height="20"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M11 5 6 9H3v6h3l5 4z" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+                </svg></button>
+        </div>
+        <div class="done" id="done" hidden>
+            <h2 id="dt"></h2>
+            <p class="mu" id="dp"></p>
+            <div class="row"><button class="btn" id="pm">Practice missed</button><button class="btn" id="pa">Practice
+                    all</button></div>
+        </div>
+        <div class="acts" id="acts"><button class="no" id="no" disabled>Missed</button><button class="ok" id="ok"
+                disabled>Knew it</button></div>
+        <p class="mu sm c kb">Space flips. Left arrow is missed, right arrow is knew it, S speaks.</p>
+    </main>
+    <script>
+        const CH = ["Guten Tag!", "Freunde, Kollegen und ich", "In Hamburg", "Guten Appetit!", "Alltag und Familie", "Zeit mit Freunden", "Arbeitsalltag", "Fit und gesund", "Meine Wohnung", "Studium und Beruf", "Die Jacke gefällt mir!", "Ab in den Urlaub!"];
+        const R = [
+            "gut|good;guten Tag|hello, good day;Hallo!|hello;Tschüs!|bye;danke|thank you;bitte|please;ja|yes;nein|no;ich|I;du|you (informal);Sie|you (formal);wer|who;was|what;wie|how;wo|where;woher|from where;wohnen|to live;kommen|to come;sprechen|to speak;heißen|to be called;verstehen|to understand;buchstabieren|to spell;nicht|not;auf Wiedersehen|goodbye;guten Morgen|good morning;guten Abend|good evening;gute Nacht|good night;Herr|Mr;Frau|Mrs, Ms;die Sprache|language;das Wort|word;eins|one;zwei|two;drei|three;vier|four;fünf|five;sechs|six;sieben|seven;acht|eight;neun|nine;zehn|ten;zwanzig|twenty;hundert|hundred;Deutschland|Germany;Österreich|Austria;die Schweiz|Switzerland",
+            "der Freund|friend (male);die Freundin|friend (female);der Kollege|colleague;die Musik|music;singen|to sing;tanzen|to dance;kochen|to cook;reisen|to travel;schwimmen|to swim;joggen|to jog;lesen|to read;spielen|to play;arbeiten|to work;gern|gladly;das Kino|cinema;das Buch|book;das Hobby|hobby;das Wochenende|weekend;der Montag|Monday;der Dienstag|Tuesday;der Mittwoch|Wednesday;der Donnerstag|Thursday;der Freitag|Friday;der Samstag|Saturday;der Sonntag|Sunday;morgen|tomorrow;der Arzt|doctor;der Lehrer|teacher;der Kellner|waiter;der Student|student;der Taxifahrer|taxi driver;der Schlüssel|key",
+            "der Bahnhof|train station;die Kirche|church;der Turm|tower;der Hafen|harbour;der Fluss|river;das Schiff|ship;der Zug|train;die Brücke|bridge;die Stadt|city;das Hotel|hotel;das Rathaus|town hall;das Konzert|concert;der Film|film;der Bus|bus;das Fahrrad|bicycle;die U-Bahn|subway;das Flugzeug|airplane;die Straßenbahn|tram;die Fahrkarte|ticket;zu Fuß|on foot;links|left;rechts|right;geradeaus|straight ahead;heute|today;jetzt|now;schnell|quick;der Sommer|summer;der Winter|winter;der Frühling|spring;der Herbst|autumn;die Jahreszeit|season",
+            "der Apfel|apple;das Brot|bread;das Brötchen|bread roll;die Butter|butter;das Ei|egg;das Fleisch|meat;das Gemüse|vegetable;der Käse|cheese;die Milch|milk;das Wasser|water;der Tee|tea;der Kaffee|coffee;der Saft|juice;das Salz|salt;der Kuchen|cake;der Salat|salad;die Suppe|soup;die Kartoffel|potato;der Fisch|fish;das Frühstück|breakfast;das Mittagessen|lunch;das Abendessen|dinner;kaufen|to buy;essen|to eat;trinken|to drink;teuer|expensive;lecker|tasty;die Bäckerei|bakery;guten Appetit|enjoy your meal;prost|cheers",
+            "die Familie|family;die Mutter|mother;der Vater|father;der Bruder|brother;die Schwester|sister;der Sohn|son;die Tochter|daughter;die Eltern|parents;das Kind|child;der Onkel|uncle;die Tante|aunt;die Oma|grandma;der Opa|grandpa;die Uhr|clock, o’clock;spät|late;die Stunde|hour;besuchen|to visit;duschen|to shower;treffen|to meet;der Geburtstag|birthday;pünktlich|on time;der Hund|dog;können|to be able to;müssen|to have to;wollen|to want;Tut mir leid.|I’m sorry.;schade|too bad",
+            "feiern|to celebrate;wandern|to hike;klettern|to climb;einladen|to invite;das Geschenk|present;die Überraschung|surprise;das Picknick|picnic;abholen|to pick up;anrufen|to call;mitbringen|to bring along;bestellen|to order;bezahlen|to pay;die Speisekarte|menu;das Eis|ice cream;das Schnitzel|schnitzel;die Gabel|fork;der Löffel|spoon;das Messer|knife;der Teller|plate;die Tasse|cup;das Trinkgeld|tip;der Durst|thirst;der Hunger|hunger;kalt|cold;warm|warm;das Wetter|weather;die Sonne|sun;draußen|outside",
+            "das Praktikum|internship;die Pause|break;der Fehler|mistake;das Leben|life;leicht|easy;erklären|to explain;endlich|finally;anders|different;der Mitarbeiter|colleague;der Urlaub|holiday;die Bank|bank;die Kreditkarte|credit card;bar|in cash;die Post|post office;der Zahnarzt|dentist;das Passwort|password;die Datei|file;speichern|to save;drucken|to print;öffnen|to open;das WLAN|Wi-Fi;die Unterschrift|signature;die Politik|politics;das Fernsehen|television;langweilig|boring;schrecklich|terrible;regnen|to rain",
+            "müde|tired;hungrig|hungry;faul|lazy;fit|fit;täglich|daily;die Süßigkeit|sweet;der Kopf|head;der Hals|neck;der Bauch|stomach;der Rücken|back;der Arm|arm;die Hand|hand;das Bein|leg;der Fuß|foot;das Auge|eye;das Ohr|ear;die Nase|nose;der Mund|mouth;der Zahn|tooth;der Körper|body;das Fieber|fever;erkältet|having a cold;husten|to cough;der Schmerz|pain;wehtun|to hurt;das Rezept|prescription;der Unfall|accident;die Apotheke|pharmacy;gute Besserung|get well soon;dürfen|to be allowed to;sollen|to be supposed to;das Krankenhaus|hospital",
+            "die Wohnung|flat;das Zimmer|room;die Küche|kitchen;das Bad|bath;das Schlafzimmer|bedroom;das Wohnzimmer|living room;der Balkon|balcony;der Kühlschrank|refrigerator;das Sofa|sofa;der Stuhl|chair;der Schreibtisch|desk;der Schrank|wardrobe, cupboard;die Lampe|lamp;der Fernseher|television;die Waschmaschine|washing machine;die Miete|rent;hell|light, bright;dunkel|dark;billig|cheap;der Garten|garden;die Treppe|stairs;die Tür|door;das Fenster|window;umziehen|to move house;der Vertrag|contract;blau|blue;grün|green;rot|red;gelb|yellow;schwarz|black;weiß|white;hinter|behind;neben|next to;unter|under;zwischen|between;hässlich|ugly;gemütlich|comfortable",
+            "das Studium|studies;die Universität|university;der Professor|professor;die Prüfung|exam;das Semester|semester;das Projekt|project;die Karriere|career;verdienen|to earn;der Feierabend|closing time;fleißig|hardworking;der Arbeitsplatz|workplace;die Werkstatt|workshop;das Kaufhaus|department store;die Bewerbung|application;arbeitslos|unemployed;die Stelle|position;der Job|job;der Spaziergang|walk;der Anruf|call;besetzt|busy;verbinden|to connect;der Künstler|artist;der Unterricht|lessons;früher|in the past;die Heimat|home;berühmt|famous;verkaufen|to sell",
+            "die Jacke|jacket;die Hose|trousers;das Hemd|shirt;der Rock|skirt;das Kleid|dress;der Anzug|suit;der Pullover|jumper;der Schuh|shoe;der Mantel|coat;die Mütze|cap, hat;die Tasche|bag;der Stiefel|boot;eng|tight;weit|loose, wide;tragen|to wear;gefallen|to like, to be pleasing;anprobieren|to try on;ausziehen|to take off;der Laden|shop;kaputt|broken;geschlossen|closed;besser|better;die Kasse|cashier;die Zeitschrift|magazine;der Schmuck|jewelry;die Öffnungszeiten|opening hours;schließen|to close;passen|to fit",
+            "der Urlaub|holiday;das Gepäck|luggage;die Reisetasche|holdall;der Badeanzug|swimsuit;die Sonnenbrille|sunglasses;die Sonnencreme|sunscreen;das Zelt|tent;der Schlafsack|sleeping bag;der Regenschirm|umbrella;der Pass|passport;der Ausweis|ID card;das Doppelzimmer|twin room;das Einzelzimmer|single room;reservieren|to book;die Rezeption|reception;die Haltestelle|stop, station;einsteigen|to board;aussteigen|to get off;umsteigen|to transfer;der Bahnsteig|train platform;der Flughafen|airport;der Ausgang|exit;die Ankunft|arrival;die Abfahrt|departure;die Jugendherberge|youth hostel;der Strand|beach;die Insel|island;das Dorf|village;der Berg|mountain;der Schnee|snow;sonnig|sunny;bewölkt|cloudy;der Norden|north;der Süden|south;der Osten|east;der Westen|west"];
+        const FULL = {2: "gern|gladly;die Leute|people;fotografieren|to photograph;der Freund|friend (male);die Freundin|friend (female);joggen|to jog;der Kollege|colleague (male);die Kollegin|colleague (female);die Musik|music;singen|to sing;tanzen|to dance;ankreuzen|to mark;das Kino|cinema;kochen|to cook;reisen|to travel;schwimmen|to swim;antworten|to answer;arbeiten|to work;ja|yes;nein|no;so|so, like this;das Buch|book;Fußball|football;lieben|to love;die Sensation|sensation;super|super;toll|great;wir|we;am|at, on;die Endung|ending;das Foto|photo;ihr|you (plural);der Kommentar|comment;lustig|funny;der Moment|moment;morgen|tomorrow;die Spaghetti|spaghetti;von|by, of;wirklich|really;das Wochenende|weekend;dritt|third (zu dritt = in threes);die Form|form;der Infinitiv|infinitive;nennen|to name;das Hobby|hobby;mit|with;der Dienstag|Tuesday;der Donnerstag|Thursday;der Freitag|Friday;der Mittwoch|Wednesday;der Montag|Monday;der Samstag|Saturday;der Sonntag|Sunday;wann|when;der Wochentag|day of the week;die Frage|question;leider|unfortunately;nachsprechen|to repeat;die Satzmelodie|intonation;achten|to pay attention to;für|for;oft|often;das Café|café;durch|through;die Ja-/Nein-Frage|yes/no question;jede|every;der Kursraum|course room;das Museum|museum;das Restaurant|restaurant;das Schwimmbad|swimming pool;das Stadion|stadium;der Tag|day;der Termin|appointment;das Theater|theatre;die Verabredung|appointment, date;der Artikel|article;der Arzt|doctor (male);die Ärztin|doctor (female);das Auto|car;der Beruf|occupation;bestimmt|definite;der Computer|computer;feminin|feminine;geben|to give, there is;das Geld|money;das Glas|glass;der Kellner|waiter;die Kellnerin|waitress;maskulin|masculine;das Medikament|medicine;mehrere|several;die Möglichkeit|possibility;neutrum|neuter;passen|to match, to fit;der Plural|plural;die Rechnung|bill;der Schlüssel|key;die Spritze|injection;der Stift|pencil, pen;die Straße|street;der Student|student (male);die Studentin|student (female);die Tablette|pill;der Taxifahrer|taxi driver (male);die Taxifahrerin|taxi driver (female);markieren|to highlight;das Nomen|noun;das Kapitel|chapter;der Kurs|course;der Lernwortschatz|learning vocabulary;die Seite|page;suchen|to search;das Übungsbuch|exercise book;vergleichen|to compare;weitere|further;der Abend|evening;aber|but;alt|old;bei|at, with;fahren|to drive;freihaben|to have time off;groß|large, big;haben|to have;hier|here;das Jahr|year;der Kilometer|kilometre;das Krankenhaus|hospital;der Krankenpfleger|nurse (male);die Krankenpflegerin|nurse (female);meistens|mostly;der Nachmittag|afternoon;nachts|at night;der Patient|patient (male);die Patientin|patient (female);der Platz|room, space;pro|per;das Seminar|seminar;die Stunde|hour;die Universität|university;viel|a lot;von ... bis|from ... till;warten|to wait;die Woche|week;das Zimmer|room;ab|starting at;alle|all;einhundert|one hundred;hundert|hundred;unterstreichen|to underline;die Information|information;präsentieren|to present;die Pluralform|plural form;der Singular|singular;immer|always;die Pluralendung|plural ending;gegenseitig|mutual;die Lernkarte|learning card;tauschen|to swap;der Architekt|architect (male);die Architektin|architect (female);der Friseur|hairdresser (male);die Friseurin|hairdresser (female);der Informatiker|computer scientist (male);die Informatikerin|computer scientist (female);der Ingenieur|engineer (male);die Ingenieurin|engineer (female);der Lehrer|teacher (male);die Lehrerin|teacher (female);noch|yet, still, any;der Verkäufer|salesperson (male);die Verkäuferin|salesperson (female);der Elektriker|electrician (male);die Elektrikerin|electrician (female);der Erzieher|kindergarten teacher (male);die Erzieherin|kindergarten teacher (female);der Handwerker|craftsman;die Handwerkerin|craftswoman;der Journalist|journalist (male);die Journalistin|journalist (female);der Jurist|solicitor, lawyer (male);die Juristin|solicitor, lawyer (female);der Koch|cook (male);die Köchin|cook (female);der Mechaniker|mechanic (male);die Mechanikerin|mechanic (female);der Polizist|police officer (male);die Polizistin|police officer (female);berichten|to report;die Notiz|note;studieren|to study;ansehen|to look at;das Beispiel|example;die Farbe|colour;stehen|to stand;das Wörterbuch|dictionary;das Artikelbild|article picture;blau|blue;grün|green;merken|to remember;rot|red;das Taxi|taxi;die Zeichnung|drawing;eigene|own;die Adresse|address;die Angabe|information, detail;der Club|club;der Familienname|family name;das Geburtsdatum|date of birth;der Geburtsort|birth place;neu|new;persönlich|personal;zusammenpassen|to fit together;Basketball|basketball;die E-Mail|email;die Firma|company;das Formular|form;die Hausnummer|house number;Karate|karate;kein|no, not a;männlich|male;die Postleitzahl|postcode;die Schule|school;der Sportclub|sports club;Tennis|tennis;wählen|to choose;weiblich|female;der Wohnort|place of residence;Yoga|yoga;Zumba|zumba;achtzig|eighty;dreißig|thirty;eintausend|one thousand;fünfzig|fifty;die Milliarde|billion;die Million|million;neunzig|ninety;sechzig|sixty;siebzig|seventy;tausend|thousand;sich verabreden|to make plans;vierzig|forty", 1: "Bulgarisch|Bulgarian;Deutsch|German;Englisch|English;gut|good;guten Tag|good day, hello;Indonesisch|Indonesian;international|international;Italienisch|Italian;Japanisch|Japanese;Russisch|Russian;Serbisch|Serbian;Sie|you (formal);Türkisch|Turkish;Ungarisch|Hungarian;was|what;zuordnen|to assign, to match;zusammengehören|to fit together;die Autobahn|highway;das Butterbrot|sandwich;das|the (neuter);der|the (masculine);die|the (feminine);die Flasche|bottle;das Handtuch|towel;der Kindergarten|kindergarten;der Koffer|suitcase;der/die Kranke|sick person;die Nudel|noodle;das Würstchen|sausage;das Würstel|sausage (Austrian);auf|in, on;heißen|to be called;Ihr|your (formal);in|in;Spanisch|Spanish;die Sprache|language;wie|how, what;das Wort|word;andere|other;deutsch|German (adjective);ein|a, an;kennen|to know;das Kursplakat|course poster;machen|to make;sammeln|to collect;und|and;auch|also;bis bald|see you soon;ciao|bye;danke|thank you;dir|you (dative);du|you (informal);die Entschuldigung|excuse me, apology;ganz|quite;gehen|to go;hallo|hello;hören|to hear;ich|I;lesen|to read;die Person|person;sehr|very;sein|to be;tschüs|bye;wer|who;die Situation|situation;spielen|to play;bekannt|well-known;der Name|name;oder|or;auf Wiedersehen|goodbye;es|it;Frau|Miss, Mrs, Ms;gute Nacht|good night;guten Abend|good evening;guten Morgen|good morning;Herr|Mr;Ihnen|you (formal, dative);mein|my;formell|formal;informell|informal;der Nachname|last name;das Personalpronomen|personal pronoun;das Verb|verb;der Vorname|first name;die Antwort|answer;aus|from, out of;Deutschland|Germany;kommen|to come from;der Reiseführer|travel guide (male);die Reiseführerin|travel guide (female);sprechen|to speak;das Telefon|telephone;welche|which;wo|where;woher|from where;wohnen|to live;der Aussagesatz|declarative sentence;den|the (accusative);das Interview|interview;variieren|to vary;die W-Frage|w-question;er|he;ergänzen|to complete;sie|she, they;notieren|to note;zwei|two;der Partner|partner (male);die Partnerin|partner (female);raten|to guess;vorstellen|to introduce;acht|eight;achtzehn|eighteen;der Buchstabe|letter;dann|then;drei|three;dreizehn|thirteen;eins|one;elf|eleven;fünf|five;fünfzehn|fifteen;laut|loud;mitsprechen|to speak along;neun|nine;neunzehn|nineteen;null|zero;sechs|six;sechzehn|sixteen;sieben|seven;siebzehn|seventeen;vier|four;vierzehn|fourteen;die Zahl|number;zehn|ten;zwanzig|twenty;zwölf|twelve;die Handynummer|mobile phone number;dein|your (informal);fragen|to ask;nach|about, after;die Telefonnummer|telephone number;das Alphabet|alphabet;mitlesen|to read along;zuerst|at first;die E-Mail-Adresse|email address;das Gespräch|conversation;man|one (pronoun);minus|minus;der Punkt|period, dot;sagen|to say;schreiben|to write;der Unterstrich|underscore;bitte|please;buchstabieren|to spell;der Dialog|dialogue;ein bisschen|a little;langsam|slow;nicht|not;noch einmal|once more;verstehen|to understand;Algerien|Algeria;Arabisch|Arabic;Brasilien|Brazil;Französisch|French;Japan|Japan;das Land|country;lernen|to learn;Österreich|Austria;Portugiesisch|Portuguese;die Schweiz|Switzerland;die Tabelle|table, chart;die USA|USA;Frankreich|France;Griechenland|Greece;Italien|Italy;Mexiko|Mexico;Portugal|Portugal;Thailand|Thailand;Polen|Poland;Polnisch|Polish;Rätoromanisch|Raetho-Romanic;Russland|Russia;Spanien|Spain;die Türkei|Turkey;die Ukraine|Ukraine;zu|to, as;zweit|pair (zu zweit = in pairs);kurz|short;die Stadt|city;der Text|text;das Befinden|condition, well-being;darauf|upon that;die Grammatik|grammar;grüßen|to greet;reagieren|to react;das Redemittel|useful phrase;das Subjekt|subject;über|about;verabschieden|to say goodbye;das W-Wort|w-word"};
+
+// PDF-verified completion for Chapters 3–12.
+// Existing R entries are preserved; glossary entries absent from those variables are added.
+const PDF_GLOSSARY_ADDITIONS = {
+  3: "die Stadttour, -en|city tour;die Station, -en|station;der Bahnhof|train station;erste, erster|first;der Euro, -s|euro;hoch|high;die Kirche|church;das Konzert|concert;das Rathaus|town hall;der Star, -s|star;der Turm|tower;der Fluss|river;der Hafen|harbour;das Schiff|ship;der Zug|train;die Ausstellung, -en|exhibition;lang|long;der Ort, -e|here: village;die Taxifahrt, -en|taxi ride;grüezi|Swiss word for: hello;grüß Gott|good day;das Hotel|hotel;der Weg, -e|way;interessant|interesting;die Kunsthalle, -n|art gallery;die Lösung, -en|solution;okay|okay;rechts|right;der Bus|bus;das Fahrrad|bicycle;die U-Bahn|subway;zeigen (Zeigen Sie auf das Bild.)|to point (Point to the picture.);zu Fuß|on foot;das Flugzeug|airplane;die S-Bahn, -en|suburban train;die Straßenbahn|tram;aber (Jetzt aber schnell!)|but (But get a move on now!);also (Kein Bus, also schnell!)|so (No bus, so, quickly!);das Bild, -er|picture;die Fahrkarte|ticket;das Glück (Sg.) (So ein Glück!)|luck (Such luck!);heute|today;jetzt|now;schnell|quick;der Test, -s|test;die Konzertkarte, -n|concert ticket;der Negationsartikel, -|negative article;links|left;die Wegbeschreibung, -en|directions;geradeaus|straight ahead;der Dank (Sg.) (Vielen Dank.)|thanks (Thank you very much.);einfach (Das ist ganz einfach.)|easy (That is very easy.);genau (Ja, genau.)|exactly (Yes, exactly.);der Imperativ, -e|imperative;das Mal, -e (Würfeln Sie drei Mal.)|time (Roll the dice three times.);deutschsprachig|German-speaking;diese, dieser|this;dirigieren|to conduct;das Event, -s|event;das Festival, -s|festival;der Film|film;der Filmfan, -s|film fan;der April (Sg.)|April;der August (Sg.)|August;der Dezember (Sg.)|December;der Februar (Sg.)|February;der Frühling|spring;der Herbst|autumn;der Januar (Sg.)|January;der Juli (Sg.)|July;der Juni (Sg.)|June;der Mai (Sg.)|May;der März (Sg.)|March;der Monat, -e|month;der November (Sg.)|November;der Oktober (Sg.)|October;der September (Sg.)|September;der Sommer|summer;der Winter|winter;die Jahreszeit|season;das Plakat, -e|poster;das Adjektiv, -e|adjective;das Ding, -e|thing;die Position, -en|position;stellen (eine Frage stellen)|here: to ask (to ask a question);die Brücke|bridge;die Stadt|city;mein|good morning",
+  4: "der Apfelsaft, -e|apple juice;die Banane, -n|banana;das Brötchen|bread roll;die Butter|butter;das Ei|egg;das Fleisch|meat;das Frühstück|breakfast;das Gemüse|vegetable;guten Appetit|enjoy your meal;die Kartoffel|potato;der Käse|cheese;die Milch|milk;das Mittagessen|lunch;das Öl, -e|oil;das Salz|salt;der Tee|tea;das Wasser|water;die Bäckerei|bakery;das Abendessen|dinner;das Brot|bread;die Gurke, -n|cucumber;der Kaffee|coffee;der/das Keks, -e|cookie;der Kuchen|cake;die Sahne (Sg.)|cream;der Salat|salad;der Schinken, -|ham;die Schokolade, -n|chocolate;die Suppe|soup;die Tomate, -n|tomato;der Apfel|apple;das Geschäft, -e|shop;kaufen|to buy;bis später|see you later;die Einladung, -en|invitation;das Essen, -|meal, food;fertig|ready;gleich (Das Essen ist gleich fertig.)|nearly (The food is nearly ready.);grillen|to barbecue;vielleicht|maybe;alles|everything;brauchen|to need;der Einkaufszettel, -|grocery list;das Getränk, -e|drink;die Grillparty, -s|barbecue;planen|to plan;teuer|expensive;der Fisch|fish;essen|to eat;der Saft|juice;der Umlaut, -e|umlaut;der Cent, -s|cent;dort|there;der Einkaufswagen, -|shopping cart;der Emmentaler, -|Emmentaler cheese;etwas (Sonst noch etwas?)|here: anything (Anything else?);das Gramm, -|gram;der Kassenzettel, -|receipt;kosten|to cost;möchten, er möchte, hat gemocht|to want;der Preis, -e|price;sonst|otherwise;das Stück, -e/-|piece;die Tüte, -n|bag;wechseln|to change;wie viel, wie viele|how much;die Limonade, -n|lemonade;recherchieren|to research;die Dose, -n|jar;das Fett, -e|fat;das Kilo, -s (= kg)|kilo;das Kilogramm, - (= kg)|kilogram;der Liter, -|litre;das Maß, -e|measure;die Packung, -en|packet;die Verpackung, -en|packaging;gerne|with pleasure;gleichfalls|likewise;lecker|tasty;satt|full;prost|cheers;zum Wohl|cheers;die Frau, -en (Die Frau trinkt gern Tee.)|woman (The woman likes to drink tea.);trinken|to drink;der Mittag, -e|noon;mittags|at noon;mögen, er mag, hat gemocht|to like;der Morgen, -|morning;morgens|in the morning;nachmittags|afternoon;nichts|nothing;nur|only;das Obst (Sg.)|fruit;die Pizza, -s/Pizzen|pizza;schlafen, er schläft, hat geschlafen|to sleep;das Sushi, -s|sushi;vormittags|before noon;wach|awake;wenig|a bit;erzählen|to tell;der Vormittag, -e|before noon;die Mindmap, -s|mind map;das Paar, -e|pair;das Thema, Themen|topic;die Assoziation, -en|association;frei (Sammeln Sie freie Assoziationen.)|free (Collect free associations.);die Methode, -n|method;thematisch|topical;die Wortgruppe, -n|word group;rund um (Berufe rund ums Essen)|all about (Occupations all about food);das Team, -s|team;Uhr (Wie viel Uhr ist es?)|o'clock (What time is it?);waschen, er wäscht, hat gewaschen|to wash;wichtig|important;zurück|back;die Zwiebel, -n|onion;führen (ein Gespräch führen)|here: to have (to have a conversation);unregelmäßig (unregelmäßige Verben)|irregular (irregular verbs);die Vorliebe, -n|preference;dran|kommen, er kommt dran, ist|to have one's turn;der Becher, -|cup;einfallen, es fällt ein, ist eingefallen|to think of;zubereiten|to prepare",
+  5: "der Alltag (Sg.)|everyday life;besuchen|to visit;die Bibliothek, -en|library;duschen|to shower;die Familie|family;die Mensa, Mensen|canteen;die Oma|grandma;treffen|to meet;die Uni, -s|university;nummerieren|to number;lange|long;die Zeitung, -en|newspaper;zu Mittag essen|to have lunch;zu (Er kommt zu spät.)|too (He is too late.);abwechselnd|alternating;das Büro, -s|office;die Uhrzeit, -en|time of day;vor (+ D.) (Es ist fünf vor zwei.)|here: to (It is five to two.);vor|bereiten|to prepare;inoffiziell|inofficial;kurz (Es ist kurz nach acht.)|here: just (It's just after eight.);nach (+ D.) (Es ist zwanzig nach sieben.)|past (It's twenty past seven.);offiziell|official;spät|late;das Viertel, - (Es ist Viertel nach sechs.)|quarter (It is a quarter past six.);der Englisch-Test, -s|English test;der Geburtstag|birthday;die Geige, -n|violin;der Geigenunterricht (Sg.)|violin lessons;der Kalender, -|calendar;der Mathe-Test, -s|math test;die Mutter|mother;der Onkel|uncle;die Eltern|parents;das Kind|child;der Sohn|son;telefonieren|to telephone;die Tochter|daughter;der Vater|father;zu Hause|at home;beschreiben, er beschreibt, hat|to describe;der Bruder|brother;die Schwester|sister;der Opa|grandpa;der Hund|dog;euer, eure|your;das Familienfoto, -s|family photograph;der Hamster, -|hamster;hey|hey;die Hausaufgabe, -n|homework;können|to be able to;lieb (Liebe Grüße)|kind (Kind greetings.);das Modalverb, -en|modal verb;müssen|to have to;nächste, nächster|next;das Problem, -e|problem;der Sonntagnachmittag, -e|Sunday afternoon;der Stress (Sg.)|stress;wollen|to want;die Party, -s|party;dreimal|three times;die Idee, -n|idea;schade|too bad;der Sprachkurs, -e|language class;verschieden|different;auf Wiederhören|talk to you later;die Aussage, -n|statement;die Tante|aunt;die Uhr|clock, o’clock;die Stunde|hour;pünktlich|on time;Tut mir leid.|I’m sorry.;höflich|polite;die Höflichkeit (Sg.)|politeness, courtesy;der Kunde, -n|customer (m);die Kundin, -nen|customer (f);offen|open;die Rollenkarte, -n|role card;die Sprachschule, -n|language school;das Telefongespräch, -e|telephone call;überlegen|to think about;unhöflich|impolite;vereinbaren|to make;vorher|before;die Bar, -s|bar;die Besprechung, -en|meeting;da sein|to be there;die Minute, -n|minute;die Pünktlichkeit (Sg.)|punctuality;sitzen, er sitzt, hat gesessen|to sit;die halbe Stunde, -n|half an hour;die Sekunde, -n|second;die Verspätung, -en|delay;die Zeitangabe, -n|time designation;entschuldigen (Bitte entschuldigen Sie)|to excuse (Please excuse me.);gut (Entschuldigung! - Schon gut.)|alright (I'm sorry! - Alright.);um (+ A.) (Ich bitte um Entschuldigung.)|for (I'd like to ask for forgiveness.);das Satzende, -n|ending of the sentence;die Satzklammer, -n|sentence bracket;die Tageszeit, -en|time of day",
+  6: "feiern|to celebrate;das Fitness-Studio, -s|gym;die Freizeitaktivität, -en|extracurricular activity;glauben (Ich glaube, der Mann klettert)|to believe (I believe the man is climbing.);klettern|to climb;der Ski, -|ski;wandern|to hike;die Pantomime (Sg.)|pantomime;das Ratebild, -er|picture puzzle;denn (Was denn?)|then (here: modal particle) (What?);einladen|to invite;die Fahrradtour, -en|bike ride;hi|hi;das Picknick|picnic;schenken|to give (as a gift);die Überraschung|surprise;wen|whom;das Datum, Daten|date;die Ordinalzahl, -en|ordinal number;abholen|to pick up;das Geschenk|present;mitbringen|to bring along;der Regen, -|rain;schicken|to send;der Treffpunkt, -e|meeting point;der Überraschungstag, -e|surprise day;trennbar (trennbare Verben)|separable (separable verbs);das Fest, -e|festival;die Anrede, -n|salutation;die Einladungs-Mail, -s|invitation mail;herzlich (Herzliche Grüße)|warm (Warm greetings);die Mail, -s|mail;die Apfelsaftschorle, -n|apple juice spritzer;bestellen|to order;die Bestellung, -en|order;bringen, er bringt, hat gebracht|to bring;dich|you;euch|you;ihn|him;mich|me;der Teil, -e|part;passieren|to happen;verboten|forbidden;das Eis|ice cream;die Pommes (PI.)|chips;die Salami, -s|salami;das Schnitzel|schnitzel;die Speisekarte|menu;die Tomatensuppe, -n|tomato soup;die Gabel|fork;der Löffel|spoon;das Messer|knife;die Serviette, -n|napkin;die Tasse|cup;der Teller|plate;bezahlen|to pay;getrennt|separate;ordnen (Ordnen Sie den Dialog.)|to arrange (Arrange the dialogue.);zahlen|to pay;warm|warm;das Trinkgeld|tip;der Durst|thirst;der Hunger|hunger;wieder|again;der Besuch, -e|visit;kalt|cold;das Präteritum, Präterita|simple past;Co (Kneipen & Co)|co (Bars &co);draußen|outside;geöffnet|opened;die Sonne|sun;die Strandbar, -s|beach bar;typisch|typical;überall|everywhere;voll (Die Kneipe ist am Abend voll.)|full (The bar is full in the evening.);das Wetter|weather;die Anzeige, -n|advertisement;die Atmosphäre (Sg.)|atmosphere;aufpassen|to pay attention;der Beginn (Sg.)|beginning;beginnen|to begin;besondere, besonderer|special;das Double Feature, -s|double feature;der Eintritt, -e|entrance;enden|to end;anrufen|to call;auf|stellen|to arrange;anfangen, er fängt an, hat angefangen|to start;mit|machen|to join in, to participate;aufhören|to stop;ÜB danke schön|thank you",
+  7: "der Arbeitsalltag (Sg.)|workday;annehmen, er nimmt an, hat angenommen|to accept;mitnehmen, er nimmt mit, hat mitgenommen|to take along;das Paket, -e|package;der Ticketkauf, -e|ticket purchase;anders|different;bedeuten (Was bedeutet das?)|to mean (What does that mean?);der Blog, -s|blog;die Computerarbeit (Sg.)|computer work;endlich|finally;erklären|to explain;der Fehler|mistake;das Leben|life;leicht|easy;das Lied, -er|song;die Pause|break;das Praktikum|internship;supernett|super nice;die Apfelschorle, -n|apple juice spritzer;verwenden|to use;der Kundenbesuch, -e|call on customers;der Mitarbeiter|colleague;die Mitarbeiterin, -nen|colleague (f);das Sommerfest, -e|summer festival;der Urlaub|holiday;der Dativ, -e|dative;wem|whom, who;das Wortinnere (Sg.)|inside of the word;wohin|whereto;nach Hause|(toward) home;der Automat, -en|vending machine;bar|in cash;genug|enough;holen (Ich muss noch Geld holen.)|to get (I still need to get money.);das Konto, Konten|account;die Kontonummer, -n|account number;die Kreditkarte|credit card;überweisen, er überweist, hat|to transfer;die Bank|bank;der Bericht, -e|report;dauern|to last;korrigieren|to correct;die Post|post office;so (So ein Zufall!)|such (This is such a coincidence!);der Zahnarzt|dentist;die Zahnärztin, -nen|dentist (f);der Hausmeister, -|caretaker (m);die Hausmeisterin, -nen|caretaker (f);der Akku, -s|battery;die Datei|file;drucken|to print;der Drucker, -|printer;eingeben, er gibt ein, hat eingegeben|to enter (to enter the password);das Passwort|password;leer (Mein Akku ist gleich leer.)|empty (My battery is almost empty.);die Medien (PI.)|media;das Netz (Sg.) (Ich habe kein Netz.)|reception (/ don't have any reception.);offline|offline;öffnen|to open;speichern|to save;das WLAN|Wi-Fi;der Kontakt, -e|contact;das Sprachinstitut, -e|language department;der Absender, -|sender;der Briefstandard, -s|letter standard;der Empfänger, -|recipient (m);die Empfängerin, -nen|recipient (f);die Unterschrift|signature;die Anredeformel, -n|salutation;freundlich (Mit freundlichen Grüßen)|here: sincerely (Yours sincerely);die Grußformel, -n|salutation;an|machen|to turn on;an (+ A.) (Schreiben Sie an Herrn Müller.)|to (Write to Mr Müller.);denken, er denkt, hat gedacht|to think;die Krankheit, -en|illness;die Mittagspause, -n|lunch break;die Politik|politics;die Religion, -en|religion;die Serie, -n|series;das Fernsehen|television;langweilig|boring;regnen|to rain;schrecklich|terrible;Ac die Aussprache (Sg.)|pronunciation;aus|machen|to turn off;Südamerika|South America",
+  8: "leben|live;die Chips (PI.)|crisps;das Experiment, -e|experiment;das Bett, -en|bed;egal|whatever;der/die Erste, -n|first;faul|lazy;fit|fit;die Freizeit (Sg.)|free time;hungrig|hungry;hurra|hooray;müde|tired;regelmäßig|regularly;richtig (Morgens bin ich richtig hungrig.)|really (I'm really hungry in the morning.);schaffen|to manage;die Süßigkeit|sweet;täglich|daily;gefährlich|dangerous;gerade|at the moment;die Sprachnachricht, -en|voice message;vergessen, er vergisst, hat vergessen|to forget;vermissen|to miss;die Fitness-App, -s|fitness app;aktiv|active;anziehen, er zieht an, hat angezogen|to get dressed;der Comic, -s|comic book;geben, er gibt, hat gegeben (Gib alles!)|to give (Give it your all!);holen (Hol ein Glas Wasser.)|to get (Get a glass of water.);mindestens|at least;sportlich|athletic;der Sportschuh, -e|trainer;die Aufforderung, -en|request;die App, -s|application;ruhig (Seid bitte ruhig!)|quiet (Please be quiet!);das Fenster, -|window;leise|quiet;wiederholen|to repeat;wiegen, er wiegt, hat gewogen|to weigh;das Alter (Sg.)|age;das Gewicht (Sg.)|weight;die Größe, -n|size;der Bauch|stomach;das Bein|leg;der Fuß|foot;der Hals|neck;die Hand|hand;das Knie, -|knee;der Kopf|head;der Körper|body;der Rücken|back;das Auge|eye;der Mund|mouth;die Nase|nose;das Ohr|ear;der Zahn|tooth;der Unfall|accident;das Rezept|prescription;die Apotheke|pharmacy;gute Besserung|get well soon;sauber machen|to clean sth;sich|oneself;die Wunde, -n|wound;der Arztbesuch, -e|visit to the doctor;sofort|immediately;sollen|to be supposed to;die Bauchschmerzen (PI.)|stomach pain;erkältet|having a cold;das Fieber|fever;husten|to cough;schlecht (Mir ist so schlecht.)|here: sick (I feel so sick.);total|totally;baden|to bathe;dürfen|to be allowed to;erlaubt sein|to be allowed;gegen (+ A.)|here: for;der Schmerz|pain;der Tropfen, -|drop;der Honig (Sg.)|honey;die Hühnersuppe, -n|chicken soup;die Nelke, -n|clove;der Schnupfen, -|common cold;vermuten|to suspect;die Zahnschmerzen (PI.)|toothache;die Bitte, -n (Ich habe eine Bitte: ...)|request (/ have a request: ...);jemand|someone;perfekt|perfect;die Schlaftablette, -n|sleeping pill;die Notärztin, -nen|emergency doctor (f);der Physiotherapeut, -en|physical therapist (m);die Physiotherapeutin, -nen|physical therapist (f);die Physiotherapie, -n|physical therapy;der Sportler, -|athlete (m);die Sportlerin, -nen|athlete (f);die Strategie, -n|strategy;die Übung, -en|exercise;untersuchen|to examine;das Deutsche (Sg.)|German;erschließen, er erschließt, hat|to infer;die Hilfe, -n (Danke für Ihre Hilfe.)|help (Thank you for your help.);das Kompositum, Komposita|compound;der Kontext, -e|context;der Therapeut, -en|therapist (m);die Therapeutin, -nen|therapist (f);der/die Verletzte, -n|casualty;zerlegen|to disassemble;der Arm|arm;wehtun|to hurt;das Krankenhaus|hospital;wegräumen|to put away;los|gehen, er geht los, ist losgegangen|to start;raus|gehen, er geht raus, ist|to go outside;weiter|machen|to continue;auf|machen|to open;auf|schreiben, er schreibt auf, hat|to write down;vor|lesen, er liest vor, hat vorgelesen|to read aloud;ein|schlafen, er schlaft ein, ist|to fall asleep;dazugehören|to include",
+  9: "das Arbeitszimmer, -|office;das Bad|bath;der Balkon|balcony;der Fernseher|television;die Küche|kitchen;der Kühlschrank|refrigerator;die Lampe|lamp;die Möbel (PI.)|furniture;das Regal, -e|shelf;das Schlafzimmer|bedroom;der Schrank|wardrobe, cupboard;der Schreibtisch|desk;das Sofa|sofa;der Stuhl|chair;der Teppich, -e|carpet;die Toilette, -n|toilet;die Waschmaschine|washing machine;die Wohnung|flat;das Wohnzimmer|living room;oben|above, at the top;die Pflanze, -n|plant;der Lieblingsort, -e|favourite place;das Lieblingszimmer, -|favourite room;die Wohnungssuche (Sg.)|flat search;hell|light, bright;maximal|maximally;qm (= Quadratmeter)|sq m (= square metre);die Terrasse, -n|patio;ungefähr|approximately;das Zentrum, Zentren|centre;die Miete|rent;billig|cheap;die Dusche, -n|shower;elegant|elegant;ideal|ideal;jung|young;die Nähe (Sg.)|proximity;renoviert|refurbished;dunkel|dark;die Tür|door;umziehen|to move house;unterschreiben, er unterschreibt, hat|to sign;der Vermieter, -|landlord;die Vermieterin, -nen|landlady;der Vertrag|contract;der Samstagabend, -e|Saturday night;die Einweihungsfeier, -n|house warming;genau (Wo genau sind die Dinge?)|exactly (Where exactly are the things?);hinter|behind;neben|next to;unter|under;zwischen|between;die Begeisterung (Sg.)|enthusiasm;doch (Die Lampe ist doch toll!)|indeed (The lamp is indeed great!);gemütlich|comfortable;hässlich|ugly;nicht mehr|not anymore;die Äußerung, -en|remark;negativ|negative;positiv|positive;braun|brown;gelb|yellow;grau|gray;lila|purple;orange|orange;schwarz|black;weiß|white;die Altbauwohnung, -en|flat in an old building;aus|sehen, er sieht aus, hat ausgesehen|to look;die Decke, -n|ceiling;der Garten|garden;das Loft, -s|loft;die Treppe|stairs;die Überschrift, -en|heading;der Bewohner, -|resident (m);die Bewohnerin, -nen|resident (f);der Nachteil, -e|disadvantage;der Vorteil, -e|advantage;die Wohnform, -en|form of housing;das Zimmer|room;das Fenster|window;blau|blue;grün|green;rot|red",
+  10: "das Studium|studies;betreuen|to supervise;malen|to paint;segeln|to sail;der Unterricht|lessons;der Künstler|artist;die Künstlerin, -nen|artist (f);die Radiosendung, -en|radio programme;der Segellehrer, -|sailing instructor (m);die Segellehrerin, -nen|sailing instructor (f);das Kaufhaus|department store;die Werkstatt|workshop;die Karriere|career;verdienen|to earn;der Feierabend|closing time;fleißig|hardworking;der Professor|professor;die Professorin, -nen|professor (f);das Projekt|project;das Semester|semester;vorbei sein|to be over;ebenso|also;das Partizip, -ien|participle;das Perfekt (Sg.)|perfect;die Prüfung|exam;die Statistik, -en|statistics;das Studio, -s|studio;trainieren|to train;das Unicafe, -s|uni café;beide|both;kaum|barely;arbeitslos|unemployed;die Bewerbung|application;eilig (Ich habe es immer eilig.)|hurried (I'm always in a hurry.);fliegen, er fliegt, ist geflogen|to fly;früher|in the past;die Heimat|home;der Hotelchef, -s|hotel boss (m);die Hotelchefin, -nen|hotel boss (f);das Internet (Sg.)|internet;der Job|job;das Job-Portal, -e|job portal;nur noch|only;das Profil, -e|profile;der Sekretär, -e|secretary (m);die Sekretärin, -nen|secretary (f);die Stelle|position;die Ortsveränderung, -en|change of location;das Angebot, -e (ein Angebot schreiben)|offer (to write an offer);normal|normal;der Spaziergang|walk;wirklich (Wie war es wirklich?)|really (How was it really?);her|ago;die Durchwahl, -en|direct dialling;verbinden|to connect;melden (sich)|to answer;wie bitte|excuse me;besetzt|busy;die Attraktion, -en|attraction;das Ausland (Sg.)|abroad;berühmt|famous;die Bühne, -n|stage;das Ende, -n|end;das Festspiel, -e|festival production;der Händler, -|merchant (m);die Händlerin, -nen|merchant (f);insgesamt|all together;das Karussell, -e|merry-go-round;das Kulturfestival, -s|culture festival;die Oper, -n|opera;der Stollen, -|German fruit cake;verkaufen|to sell;die Ware, -n|goods, merchandise;die Universität|university;der Arbeitsplatz|workplace;der Anruf|call;die WG, -s|flat share;die Wohn-Situation, -en|living situation;zufrieden|satisfied;zurzeit|currently;das Heft, -e|exercise book;der Textbaustein, -e|text block;der Gefallen (Sg.)|approval;das Missfallen (Sg.)|disapproval;die Wechselpräposition, -en|two-case preposition;statt|finden, er findet statt, hat|to take place",
+  11: "gefallen|to like, to be pleasing;die Jacke|jacket;doof|stupid;eng|tight;das Hemd|shirt;die Hose|trousers;der Rock|skirt;weit|loose, wide;der Anzug|suit;das Kleid|dress;die Kleidung (Sg.)|clothes;die Krawatte, -n|tie;der Pullover|jumper;tragen|to wear;die Bluse, -n|blouse;die Jeans, -|jeans;der Mantel|coat;die Mütze|cap, hat;der Schuh|shoe;der Stiefel|boot;die Tasche|bag;der Laden|shop;besser|better;die Entscheidung, -en|decision;ankommen, er kommt an, ist|to arrive;böse|angry;empfehlen, er empfiehlt, hat empfohlen|to recommend;entdecken|to find;die Klamotten (PI.)|clothes;nerven|to annoy;ohne (+ A.)|without;online|online;passen|to fit;die Reaktion, -en|reaction;die Sache, -n|thing;vorgestern|day before yesterday;das Präfix, -e|prefix;betont|stressed;die Betonung, -en|stress;fernsehen, er sieht fern, hat|to watch television;shoppen|to shop;der Pulli, -s|pullover;die Abendkleidung (Sg.)|evening wear;die Bademode, -n|swimwear;die CD, -s|cD;die Damenmode, -n|women's fashion;das Duschgel, -s|shower gel;das Elektrogerät, -e|electronic device;das Fitnessgerät, -e|fitness equipment;das Fotozubehör (Sg.)|photographic accessories;die Freizeitkleidung (Sg.)|leisure clothes;die Haushaltswaren (PI.)|homewares;die Herrenmode, -n|men's fashion;der/die Jugendliche, -n|teenager;die Kamera, -s|camera;die Kasse|cashier;die Kosmetik, -a|cosmetics;der Kugelschreiber, -|ballpoint pen;die Mode, -n|fashion;das Parfüm, -e/-s|perfume;die Parfümerie, -n|perfumery;der Schmuck|jewelry;die Schreibwaren (PI.)|stationery;die Spielwaren (PI.)|toys;die Sportkleidung (Sg.)|sportswear;die Technik, -en|technology;das Untergeschoss, -e|basement;der USB-Stick, -s|USB stick;die Zeitschrift|magazine;das Produkt, -e|product;der Bleistift, -e|pencil;kaputt|broken;das Papier, -e|paper;der Wortteil, -e|part of the word;danken|to thank;kriegen|to get;geschlossen|closed;schließen|to close;individuell|individual;der Infotext, -e|informational text;das Label, -s|brand;lebendig|living;der Modedesigner, -|fashion designer (m);die Modedesignerin, -nen|fashion designer (f);der Modefan, -s|fashionista;die Modeschule, -n|fashion school;die Musikproduktion, -en|music production;die Szene, -n|scene;der Shop, -s|shop;das Souvenir, -s|souvenir;unterwegs|on the way;die Variation, -en|variation;die Architektur (Sg.)|architecture;der Designer, -|designer (m);die Designerin, -nen|designer (f);die Erfindung, -en|invention;das Gadget, -s|gadget;die Öffnungszeiten|opening hours;orientieren (sich)|to orient;anprobieren|to try on;ausziehen|to take off;der Saison-Job, -s|seasonal job;nachfragen|to ask again;um|tauschen|to change;zurückschicken|to send back",
+  12: "ab (Ab in den Urlaub!)|off (We're off on holiday!);der Badeurlaub, -e|beach holiday;der Campingurlaub, -e|camping holiday;der Ski-Urlaub, -e|skiing holiday;der Snowboard-Urlaub, -e|snowboarding holiday;der Stadturlaub, -e|city trip;der Badeanzug|swimsuit;das Gepäck|luggage;der Regenschirm|umbrella;die Reisetasche|holdall;der Schlafsack|sleeping bag;die Seife, -n|soap;die Sonnenbrille|sunglasses;die Sonnencreme|sunscreen;die Winterjacke, -n|winter coat;das Zelt|tent;das Kofferpacken (Sg.)|to pack one's suitcase;die Städtereise, -n|city trip;die Stadtführung, -en|tour of the city;der Ausweis|ID card;da vorne|over there;die Daten (PI.)|files;das Doppelzimmer|twin room;das Einzelzimmer|single room;der Pass|passport;reservieren|to book;die Rezeption|reception;wünschen|to wish;die Bergtour, -en|mountain tour;spazieren gehen, er geht spazieren, ist|to go for a walk;die/das Tram, -s|tram;zum Schluss|at the end;einsteigen|to board;die Haltestelle|stop, station;die Route, -n|route;umsteigen|to transfer;benutzen|to use;die Nummer, -n|number;die Abfahrt|departure;die Ankunft|arrival;der Ausgang|exit;der Bahnsteig|train platform;der Flughafen|airport;gegenüber|across from;das Gleis, -e|track;die Postkarte, -n|postcard;shoppen gehen, er geht shoppen, ist|to go shopping;die Tante, -n|aunt;der Zoo, -s|zoo;außerhalb|outside of;der/die Bekannte, -n|acquaintance;erst|here: only;froh|glad;der Handy-Akku, -s|phone battery;die Jugendherberge|youth hostel;k.o.|tired;der Norden|north;der Osten|east;der Süden|south;der Westen|west;der Berg|mountain;bewölkt|cloudy;der Grad, -e|degree;das Pech (Sg.)|bad luck;schneien|to snow;sonnig|sunny;der Schnee|snow;das Dorf|village;die Insel|island;die Kultur (Sg.)|culture;die Landschaft, -en|landscape;populär|popular;der Strand|beach;der Urlaub|holiday;aussteigen|to get off;ein|packen|to pack;los|fahren, er fährt los, ist losgefahren|to leave",
+};
+Object.assign(FULL, PDF_GLOSSARY_ADDITIONS);
+
+        const W = []; R.forEach((s, i) => (FULL[i + 1] || s).split(";").forEach(e => {const [d, en] = e.split("|"); W.push({d, en, c: i + 1})}));
+        const $ = id => document.getElementById(id), card = $("card"), ok = $("ok"), no = $("no");
+        let S = {known: {}, missed: {}};
+        try {S = JSON.parse(localStorage.getItem("nwA1")) || S} catch (e) { }
+        const save = () => {try {localStorage.setItem("nwA1", JSON.stringify(S))} catch (e) { } };
+        const sh = a => {for (let i = a.length - 1; i > 0; i--) {const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]} return a};
+        const fmt = d => {const m = d.match(/^(der|die|das) (.+)/); return m ? '<span class="a ' + m[1] + '">' + m[1] + "</span> " + m[2] : d};
+        let H = [], ord = "book", mode = "all", chap = 0, Q = [], total = 0, fl = false, sess = {k: 0, m: 0}, msn = 0;
+        $("ch").innerHTML = '<option value="0">All chapters</option>' + CH.map((n, i) => '<option value="' + (i + 1) + '">Kapitel ' + (i + 1) + ". " + n + "</option>").join("");
+        function build() {
+            let p = W.filter(w => !chap || w.c == chap);
+            if (mode == "new") p = p.filter(w => !S.known[w.d]);
+            if (mode == "miss") p = p.filter(w => S.missed[w.d]);
+            Q = ord == "rand" ? sh(p) : p; H = []; total = Q.length; sess = {k: 0, m: 0}; render();
+        }
+        function render() {
+            const sc = W.filter(w => !chap || w.c == chap), kn = sc.filter(w => S.known[w.d]).length;
+            msn = sc.filter(w => S.missed[w.d]).length;
+            $("stat").textContent = kn + " of " + sc.length + " known"; $("bk").disabled = !H.length;
+            $("mi").textContent = msn ? "Missed (" + msn + ")" : "Missed";
+            document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m == mode));
+            document.querySelectorAll("#ord button").forEach(b => b.setAttribute("aria-pressed", b.dataset.o == ord));
+            $("bar").style.width = (total ? (total - Q.length) / total * 100 : 100) + "%";
+            const w = Q[0];
+            $("cw").hidden = !w; $("acts").hidden = !w; $("done").hidden = !!w;
+            if (!w) {
+                $("left").textContent = "";
+                $("dt").textContent = total ? "Session complete" : "Nothing to practise here";
+                $("dp").textContent = total ? sess.k + " knew it, " + sess.m + " missed along the way." : "Pick another chapter or switch to All.";
+                $("pm").hidden = !msn; return;
+            }
+            $("left").textContent = Q.length + " left in this round";
+            fl = false; card.classList.add("nt"); card.classList.remove("flip");
+            $("de").innerHTML = fmt(w.d); $("de2").innerHTML = fmt(w.d); $("en").textContent = w.en;
+            $("tag").textContent = CH[w.c - 1];
+            void card.offsetWidth; card.classList.remove("nt");
+            ok.disabled = no.disabled = true;
+            say();
+        }
+        function flip() {if (!Q[0]) return; fl = !fl; card.classList.toggle("flip", fl); ok.disabled = no.disabled = !fl}
+        function answer(good) {
+            if (!fl || !Q[0]) return;
+            const w = Q.shift(); H.push({w, k: !!S.known[w.d], m: !!S.missed[w.d], g: good});
+            if (good) {S.known[w.d] = 1; delete S.missed[w.d]; sess.k++}
+            else {S.missed[w.d] = 1; delete S.known[w.d]; sess.m++; Q.splice(Math.min(3, Q.length), 0, w)}
+            save(); render();
+        }
+        let voice;
+        function pick() {const v = speechSynthesis.getVoices().filter(x => /^de([-_]|$)/i.test(x.lang)); const s = x => (/natural|online|google|neural|premium|enhanced/i.test(x.name) ? 2 : 0) + (/^de[-_]DE$/i.test(x.lang) ? 1 : 0); voice = v.sort((a, b) => s(b) - s(a))[0]}
+        function say() {
+            const w = Q[0]; if (!w || !("speechSynthesis" in window)) return;
+            if (!voice) pick();
+            const vn = $("vn");
+            if (!voice && speechSynthesis.getVoices().length) {vn.textContent = "No German voice is installed on this device, so it would sound English. Add a German text-to-speech voice in your system settings, then reload."; vn.hidden = false; return }
+            vn.hidden = true;
+            speechSynthesis.cancel();
+            const spokenWord = w.d.split(",")[0].replace(/\s*\([^)]*\)/g, "").trim();
+            const u = new SpeechSynthesisUtterance(spokenWord); u.lang = voice ? voice.lang : "de-DE"; u.rate = .85; if (voice) u.voice = voice;
+            speechSynthesis.speak(u);
+        }
+        if ("speechSynthesis" in window) {pick(); speechSynthesis.onvoiceschanged = pick} else $("spk").hidden = true;
+        function back() {
+            const h = H.pop(); if (!h) return; const w = h.w, i = Q.indexOf(w); if (i >= 0) Q.splice(i, 1); Q.unshift(w);
+            if (h.k) S.known[w.d] = 1; else delete S.known[w.d]; if (h.m) S.missed[w.d] = 1; else delete S.missed[w.d];
+            h.g ? sess.k-- : sess.m--; save(); render()
+        }
+        $("bk").onclick = e => {e.stopPropagation(); back()};
+        card.onclick = flip;
+        $("spk").onclick = e => {e.stopPropagation(); say()};
+        ok.onclick = () => answer(true); no.onclick = () => answer(false);
+        $("seg").onclick = e => {const b = e.target.closest("button"); if (b) {mode = b.dataset.m; build()} };
+        $("ch").onchange = e => {chap = +e.target.value; build()};
+        $("pm").onclick = () => {mode = "miss"; build()};
+        $("ord").onclick = e => {const b = e.target.closest("button"); if (b) {ord = b.dataset.o; build()} };
+        $("pa").onclick = () => {mode = "all"; build()};
+        document.addEventListener("keydown", e => {
+            const t = e.target.tagName; if (t === "SELECT") return;
+            if (e.key === " " && t !== "BUTTON") {e.preventDefault(); flip()}
+            else if (e.key === "ArrowRight") answer(true);
+            else if (e.key === "ArrowLeft") answer(false);
+            else if (e.key === "s" || e.key === "S") say();
+        });
+        build();
+    </script>
+</body>
+
+</html>
